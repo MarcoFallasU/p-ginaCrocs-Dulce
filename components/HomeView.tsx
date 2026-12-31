@@ -35,6 +35,7 @@ export default function HomeView({ catalog }: { catalog: StoreCatalog }) {
                 para grandes y{" "}
                 <span className="hq-wiggle" style={{ display: "inline-block", color: "#B571DC", transform: "rotate(-3deg)" }}>chiquitos</span>
               </h1>
+              <p className="hq-rise" style={{ margin: "20px 0 0", maxWidth: "34ch", fontSize: 17, fontWeight: 600, lineHeight: 1.5, color: "#604872" }}>Estamos en Pérez Zeledón y hacemos envíos a toda Costa Rica.</p>
             </div>
             <div aria-hidden="true" style={{ flex: "1 1 380px", minWidth: 0, position: "relative", minHeight: 340, display: "flex", alignItems: "center", justifyContent: "center" }}>
               <span className="hq-bloom" style={{ position: "absolute", width: "min(400px,92%)", aspectRatio: "1/1", borderRadius: "50%", background: "rgba(255,255,255,.72)" }} />
