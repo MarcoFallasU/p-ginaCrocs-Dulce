@@ -17,7 +17,7 @@ export default function HomeView({ catalog }: { catalog: StoreCatalog }) {
   const byId = new Map(catalog.products.map((p) => [p.id, p]));
   const featured = catalog.featured.map((id) => byId.get(id)!).filter(Boolean);
   const banners = BANNERS.flatMap((b) => {
-    const inCat = catalog.products.filter((p) => p.cat === b.cat && p.photo);
+    const inCat = catalog.products.filter((p) => p.cats.includes(b.cat) && p.photo);
     const pick = inCat.find((p) => p.isNew) ?? inCat[0];
     return pick?.photo ? [{ ...b, photo: pick.photo, sub: sizesLabel(catalog, b.cat) }] : [];
   });

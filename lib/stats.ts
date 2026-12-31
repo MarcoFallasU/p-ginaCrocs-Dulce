@@ -42,6 +42,11 @@ export interface StatsResult {
 
 const WEEK = 7 * 24 * 3600 * 1000;
 
+/** Categorías de un evento: `categorias` (actual) o `categoria` (eventos guardados antes de las categorías múltiples). */
+function eventCategories(e: StatEvent): string[] {
+  return e.attrs?.categorias ?? (e.attrs?.categoria ? [e.attrs.categoria] : []);
+}
+
 /**
  * Las estadísticas se agrupan por atributos del producto, no por conceptos fijos de zapatos:
  * la lista de atributos sale de la categoría (la talla solo existe si la categoría lleva tallas).
@@ -67,19 +72,27 @@ export function computeStats(events: StatEvent[], catalog: Catalog, q: StatsQuer
   let known: string[] = [];
   let ordered = false;
   if (group === "categoria") known = catalog.categories.map((c) => c.name);
-  else if (group === "color") known = [...new Set(catalog.products.filter((p) => all || p.cat === cat!.id).map((p) => p.color).filter(Boolean))];
+  else if (group === "color") known = [...new Set(catalog.products.filter((p) => all || p.cats.includes(cat!.id)).map((p) => p.color).filter(Boolean))];
   else if (group === "precio") { known = PRICE_RANGES; ordered = true; }
   else if (group === "talla") {
-    known = [...new Set(catalog.products.filter((p) => catList.some((c) => c.id === p.cat)).flatMap((p) => p.sizes))].sort((a, b) => Number(a) - Number(b));
+    known = [...new Set(catalog.products.filter((p) => catList.some((c) => p.cats.includes(c.id))).flatMap((p) => p.sizes))].sort((a, b) => Number(a) - Number(b));
     ordered = true;
   } else if (group === "filtro") known = ["Categoría", "Talla"];
 
   const counts = new Map<string, number>(known.map((k) => [k, 0]));
-  const relevant = inPeriod.filter((e) => e.type === (q.event as EventType) && (e.type === "vistas" || e.type === "filtros" || all || e.attrs?.categoria === cat!.name));
+  const relevant = inPeriod.filter((e) => e.type === (q.event as EventType) && (e.type === "vistas" || e.type === "filtros" || all || eventCategories(e).includes(cat!.name)));
   for (const e of relevant) {
-    const label = group === "filtro" || (group === "categoria" && e.type === "vistas") ? e.detail : e.attrs?.[group as keyof NonNullable<StatEvent["attrs"]>];
-    if (!label) continue;
-    counts.set(label, (counts.get(label) ?? 0) + 1);
+    // Un producto en varias categorías cuenta en cada una de ellas
+    const labels: (string | undefined)[] =
+      group === "filtro" || (group === "categoria" && e.type === "vistas")
+        ? [e.detail]
+        : group === "categoria"
+          ? eventCategories(e)
+          : [e.attrs?.[group as "color" | "precio" | "talla"]];
+    for (const label of labels) {
+      if (!label) continue;
+      counts.set(label, (counts.get(label) ?? 0) + 1);
+    }
   }
   let rows = [...counts].map(([label, value]) => ({ label, value }));
   if (!ordered) rows = rows.sort((a, b) => b.value - a.value);

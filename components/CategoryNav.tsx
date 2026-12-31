@@ -6,7 +6,7 @@ import ShoeImage from "./ShoeImage";
 
 function CategoryPicture({ cat, catalog }: { cat: Category | null; catalog: StoreCatalog }) {
   if (cat) {
-    const photo = cat.photo ?? catalog.products.find((p) => p.cat === cat.id && p.photo)?.photo;
+    const photo = cat.photo ?? catalog.products.find((p) => p.cats.includes(cat.id) && p.photo)?.photo;
     if (!photo) return null;
     return <ShoeImage photo={photo} className="hq-shoe" sizes="80px" style={{ position: "relative", width: "78%" }} />;
   }

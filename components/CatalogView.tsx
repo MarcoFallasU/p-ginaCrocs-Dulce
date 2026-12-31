@@ -22,7 +22,7 @@ export default function CatalogView({ initialCat = "todos" }: { initialCat?: str
   const current = cats.find((c) => c.id === cat);
   const palette = colorsOf(current?.color);
   const filtered = cat !== "todos" || !!size;
-  const list = catalog.products.filter((p) => (cat === "todos" || p.cat === cat) && (!size || p.sizes.includes(size)));
+  const list = catalog.products.filter((p) => (cat === "todos" || p.cats.includes(cat)) && (!size || p.sizes.includes(size)));
   const clear = () => { setCat("todos"); setSize(""); };
 
   useEffect(() => {
@@ -53,7 +53,7 @@ export default function CatalogView({ initialCat = "todos" }: { initialCat?: str
             <div className="hq-fcats" style={{ display: "flex", flexDirection: "column", gap: 4 }}>
               {[{ id: "todos", name: "Todos" }, ...cats].map((c) => {
                 const on = c.id === cat;
-                const count = c.id === "todos" ? catalog.products.length : catalog.products.filter((p) => p.cat === c.id).length;
+                const count = c.id === "todos" ? catalog.products.length : catalog.products.filter((p) => p.cats.includes(c.id)).length;
                 return (
                   <button key={c.id} type="button" className={`hq-press hq-fcat${on ? "" : " hq-opt"}`} onClick={() => { setCat(c.id); track({ type: "filtros", detail: "Categoría" }); }} aria-pressed={on} style={{ width: "100%", minHeight: 44, padding: "0 14px", borderRadius: 8, border: 0, background: on ? "#34184A" : "transparent", color: on ? "#FFFFFF" : "#34184A", fontSize: 15, fontWeight: on ? 800 : 600, cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12, textAlign: "left" }}>
                     {c.name}

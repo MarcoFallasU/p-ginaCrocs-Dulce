@@ -35,7 +35,6 @@
       "name": "Classic Clog",
       "color": "Verde",
       "body": "#35F411",
-      "cat": "clasicos",
       "price": "",
       "sizes": [
         "37",
@@ -50,14 +49,16 @@
         "src": "/img/verde.webp",
         "width": 1100,
         "height": 606
-      }
+      },
+      "cats": [
+        "clasicos"
+      ]
     },
     {
       "id": "p2",
       "name": "Classic Clog",
       "color": "Rosado",
       "body": "#F63EA7",
-      "cat": "clasicos",
       "price": "",
       "sizes": [
         "36",
@@ -70,14 +71,16 @@
         "src": "/img/rosado.webp",
         "width": 1100,
         "height": 591
-      }
+      },
+      "cats": [
+        "clasicos"
+      ]
     },
     {
       "id": "p3",
       "name": "Classic Clog",
       "color": "Azul",
       "body": "#0472FB",
-      "cat": "clasicos",
       "price": "",
       "sizes": [
         "36",
@@ -90,14 +93,16 @@
         "src": "/img/azul.webp",
         "width": 1100,
         "height": 603
-      }
+      },
+      "cats": [
+        "clasicos"
+      ]
     },
     {
       "id": "p5",
       "name": "Clog con tacón",
       "color": "Gris",
       "body": "#898B8F",
-      "cat": "plataforma",
       "price": "",
       "sizes": [
         "38",
@@ -109,14 +114,16 @@
         "src": "/img/gris.webp",
         "width": 1100,
         "height": 680
-      }
+      },
+      "cats": [
+        "plataforma"
+      ]
     },
     {
       "id": "p6",
       "name": "Mochila",
       "color": "Rosado",
       "body": "#EE99BF",
-      "cat": "bolsos",
       "price": "",
       "sizes": [],
       "isNew": true,
@@ -125,14 +132,16 @@
         "src": "/img/mochila.webp",
         "width": 1215,
         "height": 900
-      }
+      },
+      "cats": [
+        "bolsos"
+      ]
     },
     {
       "id": "p4",
       "name": "Crush Clog",
       "color": "Rosado",
       "body": "#F663B5",
-      "cat": "plataforma",
       "price": "",
       "sizes": [
         "37",
@@ -144,14 +153,16 @@
         "src": "/img/crush.webp",
         "width": 1100,
         "height": 702
-      }
+      },
+      "cats": [
+        "plataforma"
+      ]
     },
     {
       "id": "p7",
       "name": "Classic Clog Kids",
       "color": "Amarillo",
       "body": "#FBCB04",
-      "cat": "ninos",
       "price": "",
       "sizes": [
         "25",
@@ -164,7 +175,10 @@
         "src": "/img/kids.webp",
         "width": 1100,
         "height": 609
-      }
+      },
+      "cats": [
+        "ninos"
+      ]
     }
   ],
   "featured": [

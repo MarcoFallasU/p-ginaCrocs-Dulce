@@ -16,9 +16,9 @@ export default function ProductsList() {
   const [cat, setCat] = useState("todos");
   const [q, setQ] = useState("");
 
-  const catName = (id: string) => draft.categories.find((c) => c.id === id)?.name ?? id;
+  const catName = (ids: string[]) => ids.map((id) => draft.categories.find((c) => c.id === id)?.name ?? id).join(", ");
   const needle = q.trim().toLowerCase();
-  const list = draft.products.filter((p) => (cat === "todos" || p.cat === cat) && (!needle || `${p.name} ${p.color}`.toLowerCase().includes(needle)));
+  const list = draft.products.filter((p) => (cat === "todos" || p.cats.includes(cat)) && (!needle || `${p.name} ${p.color}`.toLowerCase().includes(needle)));
 
   const toggle = (id: string) => void update((c) => ({ ...c, products: c.products.map((p) => (p.id === id ? { ...p, visible: !p.visible } : p)) }));
 
@@ -35,6 +35,7 @@ export default function ProductsList() {
             <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" style={{ flex: "none" }}><circle cx="11" cy="11" r="6" /><path d="M20 20l-4-4" /></svg>
             <TextInput type="search" aria-label="Buscar producto" placeholder="Buscá por nombre o color" value={q} onChange={(e) => setQ(e.target.value)} style={{ flex: 1, height: "auto", border: 0, background: "transparent", padding: 0 }} />
           </label>
+          <Button href="/admin/productos/importar" variant="outline" style={{ flex: "none", height: 52, padding: "0 22px" }}>Importar Excel</Button>
           <Button href="/admin/productos/nuevo" style={{ flex: "none", height: 52, padding: "0 22px" }}><PlusIcon />Nuevo producto</Button>
         </div>
       </div>
@@ -56,7 +57,7 @@ export default function ProductsList() {
                 </span>
               </div>
             </div>
-            <span style={{ flex: "0 0 110px", fontSize: 15, fontWeight: 700 }}>{catName(p.cat)}</span>
+            <span style={{ flex: "0 0 110px", fontSize: 15, fontWeight: 700 }}>{catName(p.cats)}</span>
             <span style={{ flex: "0 0 90px", fontSize: 16, fontWeight: 800, fontVariantNumeric: "tabular-nums" }}>{p.price || PRICE_PLACEHOLDER}</span>
             <span style={{ flex: "0 0 90px", display: "inline-flex", alignItems: "center", gap: 8, fontSize: 14, fontWeight: 700, color: "#604872" }}>
               <span aria-hidden="true" style={{ width: 10, height: 10, boxSizing: "border-box", borderRadius: "50%", border: "2px solid #34184A", background: p.visible ? "#34184A" : "transparent" }} />

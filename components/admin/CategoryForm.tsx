@@ -29,7 +29,7 @@ export default function CategoryForm() {
     );
   }
   const initial: Category = existing ?? { id: "", name: "", description: "", color: DEFAULT_CATEGORY_COLOR, sized: true };
-  return <Form key={id} initial={initial} creating={creating} update={update} takenIds={draft.categories.map((c) => c.id)} firstPhoto={draft.products.find((p) => p.cat === initial.id && p.photo)?.photo} onDone={() => router.push("/admin/categorias")} />;
+  return <Form key={id} initial={initial} creating={creating} update={update} takenIds={draft.categories.map((c) => c.id)} firstPhoto={draft.products.find((p) => p.cats.includes(initial.id) && p.photo)?.photo} onDone={() => router.push("/admin/categorias")} />;
 }
 
 function Form({ initial, creating, update, takenIds, firstPhoto, onDone }: { initial: Category; creating: boolean; update: ReturnType<typeof useAdmin>["update"]; takenIds: string[]; firstPhoto?: Photo; onDone: () => void }) {

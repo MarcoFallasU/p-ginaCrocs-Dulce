@@ -25,10 +25,10 @@ export async function POST(req: Request) {
     const catalog = await repo.getPublished();
     const p = catalog.products.find((x) => x.id === body.productId);
     if (!p) return NextResponse.json({ ok: true });
-    const cat = catalog.categories.find((c) => c.id === p.cat);
+    const names = p.cats.map((id) => catalog.categories.find((c) => c.id === id)?.name ?? id);
     event.productId = p.id;
     event.attrs = {
-      categoria: cat?.name ?? p.cat,
+      categorias: names,
       color: p.color,
       precio: priceRange(p.price),
       ...(typeof body.size === "string" && p.sizes.includes(body.size) ? { talla: body.size } : {}),

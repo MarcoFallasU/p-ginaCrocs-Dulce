@@ -1,21 +1,35 @@
 import type { Catalog, Category, Product, StoreCatalog } from "./types";
 
+/**
+ * Catálogos guardados antes de las categorías múltiples traen `cat` (una sola) en cada producto:
+ * se convierten a `cats` al leerlos, para no tener que migrar la base de datos a mano.
+ */
+export function normalizeCatalog(c: Catalog): Catalog {
+  return {
+    ...c,
+    products: c.products.map((p) => {
+      const legacy = p as Product & { cat?: string };
+      if (Array.isArray(p.cats)) return p;
+      const { cat, ...rest } = legacy;
+      return { ...rest, cats: cat ? [cat] : [] };
+    }),
+  };
+}
+
 /** Convierte el catálogo del admin en el de la tienda: solo visibles, con categoría resuelta. */
 export function toStorefront(c: Catalog): StoreCatalog {
   const cats = new Map(c.categories.map((x) => [x.id, x]));
   const products = c.products
-    .filter((p) => p.visible && cats.has(p.cat))
-    .map((p) => {
-      const cat = cats.get(p.cat)!;
-      return { ...p, catName: cat.name, noSize: !cat.sized };
-    });
+    .map((p) => ({ p, own: p.cats.flatMap((id) => (cats.has(id) ? [cats.get(id)!] : [])) }))
+    .filter(({ p, own }) => p.visible && own.length > 0)
+    .map(({ p, own }) => ({ ...p, catName: own.map((c) => c.name).join(", "), noSize: !own.some((c) => c.sized) }));
   const ids = new Set(products.map((p) => p.id));
   return { categories: c.categories, products, featured: c.featured.filter((id) => ids.has(id)) };
 }
 
 /** Categorías con al menos un producto visible (la tienda no muestra categorías vacías). */
 export function shownCategories(c: StoreCatalog): Category[] {
-  return c.categories.filter((cat) => c.products.some((p) => p.cat === cat.id));
+  return c.categories.filter((cat) => c.products.some((p) => p.cats.includes(cat.id)));
 }
 
 /** Tallas que se pueden marcar al crear o editar un producto. */
@@ -32,7 +46,7 @@ export function allSizes(c: StoreCatalog): string[] {
 }
 
 export function sizesLabel(c: StoreCatalog, catId: string): string {
-  const zs = sortedSizes(c.products.filter((p) => p.cat === catId));
+  const zs = sortedSizes(c.products.filter((p) => p.cats.includes(catId)));
   if (!zs.length) return "";
   return zs.length === 1 ? "Talla " + zs[0] : "Tallas " + zs.slice(0, -1).join(", ") + " y " + zs[zs.length - 1];
 }

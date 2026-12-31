@@ -35,18 +35,20 @@ export function sanitizeCatalog(input: unknown): Catalog {
 
   const products: Product[] = raw.products.map((p: Record<string, unknown>) => {
     const id = str(p.id, 60);
-    const cat = str(p.cat, 60);
+    // `cat` (una sola categoría) es el formato anterior: se acepta y se convierte
+    const rawCats = Array.isArray(p.cats) ? p.cats : [p.cat];
+    const cats = [...new Set(rawCats.map((c) => str(c, 60)).filter((c) => catIds.has(c)))];
     if (!id || !str(p.name, 80)) throw new Error("Todo producto necesita nombre");
-    if (!catIds.has(cat)) throw new Error("Un producto tiene una categoría que no existe");
+    if (cats.length === 0) throw new Error("Todo producto necesita al menos una categoría");
     const body = typeof p.body === "string" && /^#[0-9a-fA-F]{6}$/.test(p.body) ? p.body.toUpperCase() : "#B571DC";
-    const sized = categories.find((c) => c.id === cat)!.sized;
+    const sized = categories.some((c) => cats.includes(c.id) && c.sized);
     const ph = photo(p.photo);
     return {
       id,
       name: str(p.name, 80),
       color: str(p.color, 40),
       body,
-      cat,
+      cats,
       price: str(p.price, 20),
       sizes: sized ? strArr(p.sizes).filter((z) => ALL_SIZES.includes(z)) : [],
       isNew: !!p.isNew,

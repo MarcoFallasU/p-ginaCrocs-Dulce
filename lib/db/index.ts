@@ -1,5 +1,6 @@
 import { fileRepository } from "./fileRepository";
 import { createNeonRepository } from "./neonRepository";
+import { normalizeCatalog } from "../catalog-utils";
 import type { Repository } from "./repository";
 
 const MISSING_DB = "Falta la base de datos: conecta Neon en Vercel (Storage) para que exista DATABASE_URL y vuelve a desplegar.";
@@ -26,4 +27,14 @@ function chooseRepository(): Repository {
   };
 }
 
-export const repo: Repository = chooseRepository();
+const base = chooseRepository();
+
+/** Todo lo que se lee del catálogo pasa por normalizeCatalog (formato anterior de categoría única). */
+export const repo: Repository = {
+  ...base,
+  getPublished: async () => normalizeCatalog(await base.getPublished()),
+  getDraft: async () => {
+    const draft = await base.getDraft();
+    return draft ? normalizeCatalog(draft) : null;
+  },
+};

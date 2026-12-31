@@ -18,7 +18,7 @@ export default function CategoriesList() {
       <section aria-label="Lista de categorías" style={{ display: "flex", flexDirection: "column" }}>
         {draft.categories.map((c) => {
           const on = !!open[c.id];
-          const products = draft.products.filter((p) => p.cat === c.id);
+          const products = draft.products.filter((p) => p.cats.includes(c.id));
           const first = products.find((p) => p.photo);
           return (
             <article key={c.id} style={{ display: "flex", flexDirection: "column", borderTop: "2px solid #F3E8F9" }}>

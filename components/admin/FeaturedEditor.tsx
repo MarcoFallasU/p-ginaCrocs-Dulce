@@ -10,7 +10,7 @@ const SQUARE: React.CSSProperties = { width: 46, height: 46, padding: 0, display
 export default function FeaturedEditor() {
   const { draft, update } = useAdmin();
   const byId = new Map(draft.products.map((p) => [p.id, p]));
-  const catName = (id: string) => draft.categories.find((c) => c.id === id)?.name ?? id;
+  const catName = (ids: string[]) => ids.map((id) => draft.categories.find((c) => c.id === id)?.name ?? id).join(", ");
   const chosen = draft.featured.map((id) => byId.get(id)).filter((p): p is NonNullable<typeof p> => !!p);
   const rest = draft.products.filter((p) => !draft.featured.includes(p.id));
   const setIds = (fn: (ids: string[]) => string[]) => void update((c) => ({ ...c, featured: fn(c.featured) }));
@@ -40,7 +40,7 @@ export default function FeaturedEditor() {
                 <ProductThumb photo={p.photo} body={p.body} dim={!p.visible} />
                 <div style={{ display: "flex", flexDirection: "column", minWidth: 0 }}>
                   <h3 style={{ margin: 0, fontSize: 16, fontWeight: 900, letterSpacing: ".04em", textTransform: "uppercase", lineHeight: 1.25 }}>{full}</h3>
-                  <span style={{ fontSize: 14, color: "#604872" }}>{catName(p.cat)}{!p.visible && " · Oculto: no se muestra en la tienda"}</span>
+                  <span style={{ fontSize: 14, color: "#604872" }}>{catName(p.cats)}{!p.visible && " · Oculto: no se muestra en la tienda"}</span>
                 </div>
               </div>
               <div style={{ flex: "none", display: "flex", alignItems: "center", gap: 4 }}>
@@ -66,7 +66,7 @@ export default function FeaturedEditor() {
               <ProductThumb photo={p.photo} body={p.body} dim={!p.visible} />
               <div style={{ display: "flex", flexDirection: "column", minWidth: 0 }}>
                 <h3 style={{ margin: 0, fontSize: 16, fontWeight: 900, letterSpacing: ".04em", textTransform: "uppercase", lineHeight: 1.25 }}>{p.name} {p.color}</h3>
-                <span style={{ fontSize: 14, color: "#604872" }}>{catName(p.cat)}</span>
+                <span style={{ fontSize: 14, color: "#604872" }}>{catName(p.cats)}</span>
               </div>
             </div>
             {p.visible ? (

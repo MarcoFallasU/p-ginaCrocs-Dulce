@@ -8,7 +8,7 @@ import SizeButton from "@/components/SizeButton";
 import { ALL_SIZES, priceNumber } from "@/lib/catalog-utils";
 import type { Photo, Product } from "@/lib/types";
 import { useAdmin } from "./AdminProvider";
-import { BackLink, CheckRow, FORM_TITLE, Field, LABEL, SelectInput, TextInput } from "./fields";
+import { BackLink, CheckRow, FORM_TITLE, Field, LABEL, TextInput } from "./fields";
 import PhotoUploader from "./PhotoUploader";
 
 const formatPrice = (text: string) => {
@@ -33,7 +33,7 @@ export default function ProductForm() {
       </div>
     );
   }
-  const initial: Product = existing ?? { id: "", name: "", color: "", body: "#C3A1E0", cat: draft.categories[0]?.id ?? "", price: "", sizes: [], isNew: false, visible: true };
+  const initial: Product = existing ?? { id: "", name: "", color: "", body: "#C3A1E0", cats: draft.categories[0] ? [draft.categories[0].id] : [], price: "", sizes: [], isNew: false, visible: true };
   return <Form key={id} initial={initial} creating={creating} update={update} categories={draft.categories} onDone={() => router.push("/admin")} />;
 }
 
@@ -42,11 +42,18 @@ function Form({ initial, creating, update, categories, onDone }: { initial: Prod
   const [saving, setSaving] = useState(false);
   const [problem, setProblem] = useState("");
   const set = <K extends keyof Product>(k: K, v: Product[K]) => setP((s) => ({ ...s, [k]: v }));
-  const cat = categories.find((c) => c.id === p.cat);
+  const own = categories.filter((c) => p.cats.includes(c.id));
+  // Las tallas solo aplican si alguna de sus categorías lleva tallas
+  const sized = own.some((c) => c.sized);
+  const toggleCat = (id: string) =>
+    setP((s) => {
+      const cats = s.cats.includes(id) ? s.cats.filter((x) => x !== id) : [...s.cats, id];
+      return { ...s, cats, sizes: categories.some((c) => cats.includes(c.id) && c.sized) ? s.sizes : [] };
+    });
 
   async function save() {
     if (!p.name.trim()) return setProblem("Falta el nombre.");
-    if (!cat) return setProblem("Elegí una categoría.");
+    if (own.length === 0) return setProblem("Elegí al menos una categoría.");
     setProblem("");
     setSaving(true);
     const saved: Product = { ...p, name: p.name.trim(), color: p.color.trim(), price: formatPrice(p.price), id: creating ? crypto.randomUUID().slice(0, 8) : p.id };
@@ -94,11 +101,17 @@ function Form({ initial, creating, update, categories, onDone }: { initial: Prod
           </div>
 
           <div style={{ display: "flex", gap: 20, flexWrap: "wrap" }}>
-            <Field label="Categoría" htmlFor="categoria">
-              <SelectInput id="categoria" value={p.cat} onChange={(e) => setP((s) => ({ ...s, cat: e.target.value, sizes: [] }))}>
-                {categories.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
-              </SelectInput>
-            </Field>
+            <div role="group" aria-labelledby="categorias-label" style={{ flex: "1 1 220px", display: "flex", flexDirection: "column", gap: 8 }}>
+              <span id="categorias-label" style={LABEL}>Categorías</span>
+              <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+                {categories.map((c) => {
+                  const on = p.cats.includes(c.id);
+                  return (
+                    <button key={c.id} type="button" aria-pressed={on} className="hq-press" onClick={() => toggleCat(c.id)} style={{ height: 44, padding: "0 14px", border: `2px solid ${on ? "#34184A" : "#E7D2F4"}`, borderRadius: 6, background: on ? "#34184A" : "#F9F4FC", color: on ? "#FFFFFF" : "#34184A", font: "inherit", fontSize: 14, fontWeight: 800, cursor: "pointer" }}>{c.name}</button>
+                  );
+                })}
+              </div>
+            </div>
             <Field label="Precio" htmlFor="precio">
               <div style={{ display: "flex", alignItems: "center", gap: 8, height: 52, boxSizing: "border-box", padding: "0 14px", border: "2px solid #E7D2F4", borderRadius: 6, background: "#F9F4FC" }}>
                 <span aria-hidden="true" style={{ fontWeight: 800 }}>₡</span>
@@ -109,7 +122,7 @@ function Form({ initial, creating, update, categories, onDone }: { initial: Prod
 
           <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
             <span id="tallas-label" style={LABEL}>Tallas disponibles</span>
-            {cat?.sized ? (
+            {sized ? (
               <>
                 <div role="group" aria-labelledby="tallas-label" style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
                   {ALL_SIZES.map((z) => (
@@ -118,7 +131,7 @@ function Form({ initial, creating, update, categories, onDone }: { initial: Prod
                 </div>
               </>
             ) : (
-              <p style={{ margin: 0, padding: "14px 16px", borderRadius: 8, background: "#F9F4FC", fontSize: 15, color: "#604872" }}>La categoría {cat?.name} no lleva tallas.</p>
+              <p style={{ margin: 0, padding: "14px 16px", borderRadius: 8, background: "#F9F4FC", fontSize: 15, color: "#604872" }}>Ninguna de las categorías elegidas lleva tallas.</p>
             )}
           </div>
 

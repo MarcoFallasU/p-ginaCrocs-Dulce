@@ -23,10 +23,11 @@ export interface Product {
   color: string;
   /** Color real del zapato (hex). El fondo de la foto sale de aquí. */
   body: string;
-  cat: string;
+  /** Categorías del producto (al menos una). Un mismo producto puede estar en varias. */
+  cats: string[];
   /** Texto libre, p. ej. "₡25.000". Vacío = la tienda muestra ₡XX.XXX. */
   price: string;
-  /** Tallas realmente disponibles (subconjunto de las de la categoría). */
+  /** Tallas realmente disponibles. Solo aplican si alguna de sus categorías lleva tallas. */
   sizes: string[];
   isNew: boolean;
   visible: boolean;
@@ -43,6 +44,7 @@ export interface Catalog {
 
 /** Producto tal como lo consume la tienda (ya resuelto contra su categoría). */
 export interface StoreProduct extends Product {
+  /** Nombres de sus categorías, separados por coma. */
   catName: string;
   noSize: boolean;
 }
@@ -60,7 +62,7 @@ export interface StatEvent {
   type: EventType;
   productId?: string;
   /** Atributos del producto en el momento del evento (sobreviven a ediciones y borrados). */
-  attrs?: { categoria?: string; color?: string; precio?: string; talla?: string };
+  attrs?: { categoria?: string; categorias?: string[]; color?: string; precio?: string; talla?: string };
   /** Categoría vista o tipo de filtro usado. */
   detail?: string;
 }
