@@ -143,3 +143,11 @@ Reglas:
 - Navegación del admin: `/admin` es la página principal (pestaña Productos) y `app/admin/(panel)/layout.tsx` monta una sola vez cabecera, pestañas y datos; al cambiar de pestaña solo cambia el contenido de la tarjeta blanca (con `AdminSkeleton` mientras carga). No envolver el shell en `Suspense` ni mover cabecera o pestañas a cada página.
 - Animación de pestañas: la pestaña pulsada se expande (de icono a título grande) y la anterior se colapsa (`TabsNav`: ancho, alto y radio con `cubic-bezier(.22,1,.36,1)`, 520 ms, sin rebote). Los tamaños se miden y las transiciones son CSS, así que un clic a mitad de camino reencauza desde el valor actual. El contenido solo hace fundido + ascenso de 8 px (`TabTransition`). Con `prefers-reduced-motion` no hay transiciones de tamaño.
 - Importar desde Excel (`/admin/productos/importar`): plantilla `.xlsx` descargable, lectura en el navegador (`read-excel-file`), revisión fila por fila con errores y avisos, y solo entonces se añaden al borrador. La lógica de lectura está en `lib/import-products.ts`.
+
+## 14. Página de producto (`/producto/[id]`)
+
+- Se abre desde la foto o el nombre de cualquier tarjeta. Estructura: ruta de navegación (Inicio / Catálogo / categoría), foto grande sobre el tinte del producto, nombre en Bagel Fat One, categorías, precio, color, tallas y botones «Lo quiero» / «Ver mi lista», y debajo «Más de <categoría>» con hasta 3 modelos.
+- Las tallas muestran la escala completa de sus categorías (de la menor a la mayor): las que el producto tiene se pueden marcar y desmarcar; las demás van deshabilitadas y tachadas con una diagonal.
+- Usa la misma lista que las tarjetas (`useList`), así que la talla y el estado «En tu lista» coinciden en toda la tienda.
+- Los datos que dependen de la lista guardada en el navegador se leen con `useSyncExternalStore` dentro de `useList` (no copiarlos a un `useState` en el proveedor): una parte de la página dentro de Suspense se hidrata más tarde y, si recibe el valor ya cargado, produce un error de hidratación.
+- Un producto que no existe o está oculto muestra `app/(tienda)/not-found.tsx`.

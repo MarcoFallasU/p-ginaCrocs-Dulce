@@ -1,4 +1,4 @@
-import type { Catalog, Category, Product, StoreCatalog } from "./types";
+import type { Catalog, Category, Product, StoreCatalog, StoreProduct } from "./types";
 
 /**
  * Catálogos guardados antes de las categorías múltiples traen `cat` (una sola) en cada producto:
@@ -22,7 +22,7 @@ export function toStorefront(c: Catalog): StoreCatalog {
   const products = c.products
     .map((p) => ({ p, own: p.cats.flatMap((id) => (cats.has(id) ? [cats.get(id)!] : [])) }))
     .filter(({ p, own }) => p.visible && own.length > 0)
-    .map(({ p, own }) => ({ ...p, catName: own.map((c) => c.name).join(", "), noSize: !own.some((c) => c.sized) }));
+    .map(({ p, own }) => ({ ...p, sizes: [...p.sizes].sort((x, y) => Number(x) - Number(y)), catName: own.map((c) => c.name).join(", "), noSize: !own.some((c) => c.sized) }));
   const ids = new Set(products.map((p) => p.id));
   return { categories: c.categories, products, featured: c.featured.filter((id) => ids.has(id)) };
 }
@@ -39,6 +39,22 @@ function sortedSizes(products: Pick<Product, "sizes">[]): string[] {
   const zs = new Set<string>();
   products.forEach((p) => p.sizes.forEach((z) => zs.add(z)));
   return [...zs].sort((a, b) => Number(a) - Number(b));
+}
+
+/**
+ * Escala completa de tallas de un producto: todas las tallas enteras desde la menor hasta la mayor que se manejan en sus
+ * categorías. Así la página del producto muestra también las que no tiene (tachadas), como una tienda de calzado.
+ */
+export function sizeScale(c: StoreCatalog, p: StoreProduct): string[] {
+  const nums = c.products
+    .filter((x) => x.id === p.id || x.cats.some((id) => p.cats.includes(id)))
+    .flatMap((x) => x.sizes)
+    .map(Number)
+    .filter(Number.isFinite);
+  if (nums.length === 0) return [];
+  const min = Math.min(...nums);
+  const max = Math.max(...nums);
+  return Array.from({ length: max - min + 1 }, (_, i) => String(min + i));
 }
 
 export function allSizes(c: StoreCatalog): string[] {

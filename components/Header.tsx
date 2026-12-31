@@ -9,8 +9,17 @@ import { BagIcon } from "./Icons";
 const NAVLINK: React.CSSProperties = { color: "#34184A", minHeight: 44, display: "inline-flex", alignItems: "center" };
 const CURRENT: React.CSSProperties = { ...NAVLINK, textDecoration: "underline", textUnderlineOffset: 6, textDecorationThickness: 2 };
 
+/** Cabecera con la ruta leída del navegador. `usePathname` es dato de ejecución en rutas dinámicas, por eso el layout la envuelve en Suspense. */
 export default function Header() {
-  const pathname = usePathname();
+  return <HeaderView pathname={usePathname()} />;
+}
+
+/** Lo que se pinta mientras la ruta aún no se conoce: la misma cabecera, sin marcar la sección actual. */
+export function HeaderFallback() {
+  return <HeaderView pathname="/" />;
+}
+
+function HeaderView({ pathname }: { pathname: string }) {
   const inCatalog = pathname.startsWith("/catalogo");
   const { items, openDrawer, bumpKey } = useList();
 

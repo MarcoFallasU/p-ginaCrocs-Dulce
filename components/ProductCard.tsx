@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useRef } from "react";
 import { PRICE_PLACEHOLDER } from "@/data/store";
 import { trackOnce } from "@/lib/track";
@@ -40,6 +41,7 @@ export default function ProductCard({ product: p, filterSize = "", animation }: 
 
   return (
     <article ref={ref} className={cls} style={{ background: "#FFFFFF", border: "1px solid #F5EBFA", borderRadius: 12, padding: 12, display: "flex", flexDirection: "column", gap: 16, boxShadow: "0 10px 30px rgba(52,24,74,.06)" }}>
+      <Link href={`/producto/${p.id}`} aria-label={`Ver ${p.name} ${p.color}`} style={{ display: "block", color: "inherit", textDecoration: "none" }}>
       <ShoeTile product={p} ratio="100/72" width="76%" hover>
         {p.isNew && (
           <span className="hq-badge" style={{ position: "absolute", left: 12, top: 12, background: "#34184A", color: "#D6B1EC", fontSize: 12, fontWeight: 800, letterSpacing: ".08em", textTransform: "uppercase", padding: "7px 12px", borderRadius: 4 }}>
@@ -47,9 +49,10 @@ export default function ProductCard({ product: p, filterSize = "", animation }: 
           </span>
         )}
       </ShoeTile>
+      </Link>
 
       <div style={{ display: "flex", flexDirection: "column", gap: 4, padding: "0 4px" }}>
-        <h3 className="hq-cname" style={{ margin: 0, fontSize: 16, fontWeight: 800, letterSpacing: ".03em", textTransform: "uppercase", lineHeight: 1.25 }}>{p.name}</h3>
+        <h3 className="hq-cname" style={{ margin: 0, fontSize: 16, fontWeight: 800, letterSpacing: ".03em", textTransform: "uppercase", lineHeight: 1.25 }}><Link href={`/producto/${p.id}`} className="hq-link" style={{ color: "inherit" }}>{p.name}</Link></h3>
         <div className="hq-cmeta" style={{ display: "flex", alignItems: "center", gap: 8, fontSize: 14, fontWeight: 600, color: "#604872" }}>
           <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true" style={{ flex: "none" }}>
             <circle cx="7" cy="7" r="6" fill={p.body} stroke="#34184A" strokeOpacity=".4" strokeWidth="1.5" />
