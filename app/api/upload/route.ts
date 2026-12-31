@@ -3,6 +3,7 @@ import path from "path";
 import { put } from "@vercel/blob";
 import sharp from "sharp";
 import { NextResponse } from "next/server";
+import { requireAdmin } from "@/lib/auth/require-admin";
 
 // Corre en el runtime Node por defecto (sharp no funciona en edge): no declarar `runtime = "edge"`.
 
@@ -10,8 +11,9 @@ import { NextResponse } from "next/server";
 const MAX_BYTES = 4 * 1024 * 1024;
 const ALLOWED_TYPES = ["image/jpeg", "image/png", "image/webp"];
 
-// TODO(admin): proteger este endpoint cuando exista el portal de administración.
 export async function POST(req: Request) {
+  const denied = await requireAdmin();
+  if (denied) return denied;
   let file: File | null = null;
   try {
     file = (await req.formData()).get("file") as File | null;

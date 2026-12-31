@@ -1,8 +1,11 @@
 import { NextResponse } from "next/server";
 import { repo } from "@/lib/db";
 import { EVENT_NAMES, computeStats } from "@/lib/stats";
+import { requireAdmin } from "@/lib/auth/require-admin";
 
 export async function GET(req: Request) {
+  const denied = await requireAdmin();
+  if (denied) return denied;
   const p = new URL(req.url).searchParams;
   const event = p.get("event") ?? "quiero";
   if (!(event in EVENT_NAMES)) return NextResponse.json({ error: "Evento inválido" }, { status: 400 });

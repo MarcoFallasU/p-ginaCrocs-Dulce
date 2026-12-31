@@ -5,14 +5,18 @@ import { Suspense } from "react";
 import { usePathname } from "next/navigation";
 import Button from "@/components/Button";
 import Logo from "@/components/Logo";
+import { signOutAdmin } from "@/lib/auth/actions";
 import { useAdmin } from "./AdminProvider";
 import AdminSkeleton from "./AdminSkeleton";
 import TabsNav, { activeTabIndex } from "./TabsNav";
 import TabTransition from "./TabTransition";
 
+/** Quien ha iniciado sesión. */
+export interface AdminUser { name: string | null; email: string | null }
+
 /** Shell con la ruta leída del navegador. `usePathname` es dato de ejecución en rutas dinámicas, por eso el layout lo envuelve en Suspense. */
-export default function AdminShell({ children }: { children: React.ReactNode }) {
-  return <AdminShellView pathname={usePathname()}>{children}</AdminShellView>;
+export default function AdminShell({ user, children }: { user?: AdminUser; children: React.ReactNode }) {
+  return <AdminShellView pathname={usePathname()} user={user}>{children}</AdminShellView>;
 }
 
 /** Lo que se pinta mientras la ruta aún no se conoce (HTML prerenderizado): el mismo shell, con el contenido en carga. */
@@ -20,7 +24,7 @@ export function AdminShellFallback() {
   return <AdminShellView pathname="/admin"><AdminSkeleton /></AdminShellView>;
 }
 
-function AdminShellView({ pathname, children }: { pathname: string; children: React.ReactNode }) {
+function AdminShellView({ pathname, user, children }: { pathname: string; user?: AdminUser; children: React.ReactNode }) {
   const active = activeTabIndex(pathname);
   const { changes, busy, publish, discard, error, ready } = useAdmin();
 
@@ -40,7 +44,12 @@ function AdminShellView({ pathname, children }: { pathname: string; children: Re
             )}
             <Button href="/admin/vista-previa" variant="outline" style={{ minHeight: 46, padding: "0 18px", fontSize: 13 }}>Vista previa</Button>
             <Button onClick={() => void publish()} disabled={busy || changes.count === 0} style={{ minHeight: 50, padding: "0 20px", fontSize: 13, opacity: changes.count === 0 ? 0.5 : 1 }}>{busy ? "Publicando…" : "Publicar"}</Button>
-            {/* TODO(auth): aquí va «Cerrar sesión» cuando exista la autenticación */}
+            {user && (
+              <form action={signOutAdmin} style={{ display: "flex", alignItems: "center", gap: 12 }}>
+                <span style={{ fontSize: 14, fontWeight: 700, maxWidth: 220, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{user.email ?? user.name}</span>
+                <button type="submit" className="hq-text" style={{ minHeight: 44, padding: "0 4px", border: 0, background: "transparent", color: "#34184A", font: "inherit", fontSize: 15, fontWeight: 700, textDecoration: "underline", cursor: "pointer" }}>Cerrar sesión</button>
+              </form>
+            )}
           </div>
         </header>
 

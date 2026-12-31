@@ -2,8 +2,11 @@ import { revalidateTag } from "next/cache";
 import { NextResponse } from "next/server";
 import { repo } from "@/lib/db";
 import { CATALOG_TAG } from "@/lib/storefront";
+import { requireAdmin } from "@/lib/auth/require-admin";
 
 export async function POST() {
+  const denied = await requireAdmin();
+  if (denied) return denied;
   try {
     await repo.publish();
   } catch (e) {

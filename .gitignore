@@ -44,3 +44,7 @@ next-env.d.ts
 data/db/draft.json
 data/db/events.json
 public/uploads/
+!.env.example
+
+# Credenciales de Google descargadas de Cloud Console: nunca van al repositorio
+client_secret*.json
