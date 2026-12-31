@@ -3,7 +3,6 @@ import { notFound } from "next/navigation";
 import { connection } from "next/server";
 import { Suspense } from "react";
 import ProductDetail from "@/components/ProductDetail";
-import { PRICE_PLACEHOLDER } from "@/data/store";
 import { getStorefrontCatalog } from "@/lib/storefront";
 
 type Props = { params: Promise<{ id: string }> };
@@ -12,8 +11,14 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { id } = await params;
   const p = (await getStorefrontCatalog()).products.find((x) => x.id === id);
   if (!p) return { title: "Producto no encontrado · Dulce Crocs" };
-  const title = `${p.name} ${p.color} · Dulce Crocs`;
-  const description = `${p.catName} · ${p.price || PRICE_PLACEHOLDER}`;
+  // Color, precio y tallas pueden faltar: solo se mencionan los que el producto tiene
+  const name = [p.name, p.color].filter(Boolean).join(" ");
+  const title = `${name} en Pérez Zeledón · Dulce Crocs`;
+  const description = [
+    `${name} en Pérez Zeledón${p.price ? ` por ${p.price}` : ""}.`,
+    !p.noSize && p.sizes.length ? `Tallas disponibles: ${p.sizes.join(", ")}.` : "",
+    "Envíos a toda Costa Rica. Pedí por WhatsApp.",
+  ].filter(Boolean).join(" ");
   return {
     title,
     description,
