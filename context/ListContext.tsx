@@ -28,6 +28,15 @@ interface ListContextValue {
 
 const ListContext = createContext<ListContextValue | null>(null);
 
+/**
+ * Talla de un producto: la que la clienta marcó, o la del filtro del catálogo si todavía no tocó nada.
+ * Una talla guardada como "" significa que la desmarcó a propósito, y entonces no se vuelve a usar la del filtro.
+ */
+function resolveSize(sel: Record<string, string>, p: Product, fallback: string): string {
+  if (p.id in sel) return sel[p.id];
+  return fallback && p.sizes.includes(fallback) ? fallback : "";
+}
+
 export function ListProvider({ children, storageKey = DEFAULT_KEY }: { children: React.ReactNode; storageKey?: string }) {
   const KEY = storageKey;
   const { byId } = useCatalog();
@@ -74,13 +83,13 @@ export function ListProvider({ children, storageKey = DEFAULT_KEY }: { children:
       bumpKey,
       justAdded,
       inList: (id) => items.some((l) => l.pid === id),
-      chosenSize: (p, fallback = "") => sel[p.id] || (fallback && p.sizes.includes(fallback) ? fallback : ""),
+      chosenSize: (p, fallback = "") => resolveSize(sel, p, fallback),
       selectSize: (id, size) => {
         setSel((s) => ({ ...s, [id]: size }));
         setItems((l) => l.map((e) => (e.pid === id ? { pid: id, size } : e)));
       },
       add: (p, fallback = "") => {
-        const size = sel[p.id] || (fallback && p.sizes.includes(fallback) ? fallback : "");
+        const size = resolveSize(sel, p, fallback);
         setItems((l) => l.filter((e) => e.pid !== p.id).concat([{ pid: p.id, size }]));
         setJustAdded(p.id);
         track({ type: "quiero", productId: p.id, size });

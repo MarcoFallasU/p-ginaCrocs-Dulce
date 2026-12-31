@@ -61,7 +61,7 @@ export default function ProductCard({ product: p, filterSize = "", animation }: 
       {p.sizes.length > 0 && (
         <div role="group" className="hq-sizes" aria-label={`Tallas de ${p.name} ${p.color}`} style={{ display: "flex", flexWrap: "wrap", gap: 8, padding: "0 4px" }}>
           {p.sizes.map((z) => (
-            <SizeButton key={z} size={z} className="hq-size" active={z === chosen} onClick={() => selectSize(p.id, z)} />
+            <SizeButton key={z} size={z} className="hq-size" active={z === chosen} onClick={() => selectSize(p.id, z === chosen ? "" : z)} />
           ))}
         </div>
       )}
