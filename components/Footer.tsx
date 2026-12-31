@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { INSTAGRAM, whatsappDigits } from "@/data/store";
+import { whatsappDigits } from "@/data/store";
 import { useCatalog } from "@/context/CatalogContext";
 import { shownCategories } from "@/lib/catalog-utils";
 import { useList } from "@/context/ListContext";
@@ -49,7 +49,6 @@ export default function Footer() {
             ) : (
               <Link href="/#pedir" className="hq-link" style={LINK}>WhatsApp {pretty}</Link>
             )}
-            <span style={{ fontSize: 16, fontWeight: 600, minHeight: 40, display: "inline-flex", alignItems: "center" }}>Instagram {INSTAGRAM}</span>
           </div>
         </div>
         

@@ -116,7 +116,7 @@ Reglas:
 
 ## 11. Contenido y datos
 
-- Catálogo, categorías, WhatsApp e Instagram se editan en `data/store.ts`; la UI no debe tener productos escritos a mano.
+- Catálogo, categorías y WhatsApp se editan en `data/store.ts`; la UI no debe tener productos escritos a mano.
 - Precio vacío muestra `₡XX.XXX`; formato `₡25.000` (punto de miles).
 - Etiquetas de botones: verbos cortos en imperativo voseado («Lo quiero», «Quitar», «Seguir comprando», «Pedir por WhatsApp»).
 - Aviso legal del footer (sin relación con Crocs, Inc.) debe mantenerse.
