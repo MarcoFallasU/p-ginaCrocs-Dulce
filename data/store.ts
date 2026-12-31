@@ -2,6 +2,9 @@
  * Los productos, categorías y destacados ya no viven acá: se administran desde /admin
  * (versión publicada en data/db/catalog.json). */
 
+// Dirección pública de la tienda, sin barra final. La usan sitemap.xml y robots.txt
+export const SITE_URL = "https://www.dulcescrocs.mfuapp.dev";
+
 // Número de WhatsApp con código de país, solo números. Ejemplo: 50688887777
 export const WHATSAPP = "50685060808";
 
