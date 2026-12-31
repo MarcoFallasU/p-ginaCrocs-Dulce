@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { connection } from "next/server";
 import { Suspense } from "react";
 import ProductDetail from "@/components/ProductDetail";
+import { SHARE_IMAGE } from "@/data/store";
 import { getStorefrontCatalog } from "@/lib/storefront";
 
 type Props = { params: Promise<{ id: string }> };
@@ -22,7 +23,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return {
     title,
     description,
-    openGraph: { title, description, ...(p.photo ? { images: [{ url: p.photo.src, width: p.photo.width, height: p.photo.height }] } : {}) },
+    openGraph: { title, description, images: [p.photo ? { url: p.photo.src, width: p.photo.width, height: p.photo.height } : SHARE_IMAGE] },
   };
 }
 

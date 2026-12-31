@@ -5,6 +5,9 @@
 // Dirección pública de la tienda, sin barra final. La usan sitemap.xml y robots.txt
 export const SITE_URL = "https://www.dulcescrocs.mfuapp.dev";
 
+/** Vista previa al compartir un enlace que no tiene imagen propia. Las listas (/lista) y los productos con foto usan la suya. */
+export const SHARE_IMAGE = { url: `${SITE_URL}/img/vista-previa.jpg`, width: 1200, height: 630, alt: "Dulce Crocs: Pérez Zeledón, envíos a toda Costa Rica" };
+
 // Número de WhatsApp con código de país, solo números. Ejemplo: 50688887777
 export const WHATSAPP = "50685060808";
 
